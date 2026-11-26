@@ -1,6 +1,6 @@
 # IF4052 BPMN - Online Food Ordering
 
-This repository contains our BPMN assignment for IF4052. We model an online food ordering process. A customer places an order and pays for it. The restaurant confirmation and driver search then run in parallel, so driver availability is known before the order is sent for delivery. If the restaurant accepts the order and a driver is found, the driver delivers it. If the restaurant rejects the order, does not respond within 5 minutes, no driver is found, or driver search times out after 2 minutes, the payment is refunded. The cancellation path terminates the other still-running branch rather than waiting for its result.
+This repository contains our BPMN assignment for IF4052. We model an online food ordering process. A customer places an order and pays for it. The restaurant then confirms the order, and only after the restaurant accepts does the system search for a driver. If a driver is found, the driver delivers the order. If the restaurant rejects the order, does not respond within 5 minutes, no driver is found, or driver search times out after 2 minutes, the payment is refunded. Because the steps run sequentially, only one path is active at a time, so the refund can run at most once.
 
 The process runs on Camunda 7 Community Edition.
 
@@ -46,7 +46,7 @@ $env:MOCK_DRIVER_AVAILABLE = "false"
 docker compose up -d --force-recreate mock-api
 ```
 
-Set it to `"true"` and recreate `mock-api` to restore the normal path. The worker returns `driverFound=false`, which takes the refund path and cancels the restaurant branch if it is still waiting.
+Set it to `"true"` and recreate `mock-api` to restore the normal path. The worker returns `driverFound=false` after the restaurant accepts, which takes the refund path.
 
 To simulate a slow driver search and see the 2-minute BPMN timer fire:
 
